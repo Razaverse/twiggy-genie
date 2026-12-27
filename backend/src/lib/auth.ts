@@ -3,7 +3,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { prisma } from './prisma.js';
 import type { User } from '@prisma/client';
 
-const rawSecret = process.env.JWT_SECRET;
+const rawSecret = process.env.JWT_SECRET?.trim();
 if (
   process.env.NODE_ENV === 'production' &&
   (!rawSecret ||

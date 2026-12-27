@@ -1,6 +1,6 @@
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { requireAuth, resolveUserFromAuthHeader, type AuthedRequest } from '../lib/auth.js';
+import { requireAuth, resolveUserFromAuthHeader } from '../lib/auth.js';
 import {
   CommerceError,
   addToCart,
@@ -20,7 +20,7 @@ import { orderSimulator, type OrderUpdateEvent } from '../services/orderSimulato
 
 export const commerceRouter = Router();
 
-function handleError(res: import('express').Response, err: unknown) {
+function handleError(res: Response, err: unknown) {
   if (err instanceof CommerceError) {
     res.status(err.statusCode).json({ error: err.message, code: err.code, details: err.details });
     return;
@@ -29,7 +29,7 @@ function handleError(res: import('express').Response, err: unknown) {
   res.status(500).json({ error: 'Internal server error' });
 }
 
-commerceRouter.get('/restaurants', requireAuth, async (req: AuthedRequest, res) => {
+commerceRouter.get('/restaurants', requireAuth, async (req: Request, res: Response) => {
   try {
     const q = req.query;
     const result = await searchRestaurants(req.user!, {
@@ -49,7 +49,7 @@ commerceRouter.get('/restaurants', requireAuth, async (req: AuthedRequest, res) 
   }
 });
 
-commerceRouter.get('/dishes/search', requireAuth, async (req: AuthedRequest, res) => {
+commerceRouter.get('/dishes/search', requireAuth, async (req: Request, res: Response) => {
   try {
     const q = typeof req.query.q === 'string' ? req.query.q : '';
     const city = typeof req.query.city === 'string' ? req.query.city : undefined;
@@ -61,7 +61,7 @@ commerceRouter.get('/dishes/search', requireAuth, async (req: AuthedRequest, res
   }
 });
 
-commerceRouter.get('/restaurants/:id/menu', requireAuth, async (req: AuthedRequest, res) => {
+commerceRouter.get('/restaurants/:id/menu', requireAuth, async (req: Request, res: Response) => {
   try {
     const q = req.query;
     const result = await getMenu(req.user!, {
@@ -78,7 +78,7 @@ commerceRouter.get('/restaurants/:id/menu', requireAuth, async (req: AuthedReque
   }
 });
 
-commerceRouter.get('/cart', requireAuth, async (req: AuthedRequest, res) => {
+commerceRouter.get('/cart', requireAuth, async (req: Request, res: Response) => {
   try {
     const cart = await viewCart(req.user!);
     res.json(cart);
@@ -93,7 +93,7 @@ const addCartSchema = z.object({
   replace_cart: z.boolean().default(false),
 });
 
-commerceRouter.post('/cart/items', requireAuth, async (req: AuthedRequest, res) => {
+commerceRouter.post('/cart/items', requireAuth, async (req: Request, res: Response) => {
   try {
     const parsed = addCartSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -112,7 +112,7 @@ commerceRouter.post('/cart/items', requireAuth, async (req: AuthedRequest, res) 
   }
 });
 
-commerceRouter.patch('/cart/items/:dishId', requireAuth, async (req: AuthedRequest, res) => {
+commerceRouter.patch('/cart/items/:dishId', requireAuth, async (req: Request, res: Response) => {
   try {
     const quantity = Number(req.body?.quantity);
     const cart = await updateCartItemQuantity(req.user!, String(req.params.dishId), quantity);
@@ -122,7 +122,7 @@ commerceRouter.patch('/cart/items/:dishId', requireAuth, async (req: AuthedReque
   }
 });
 
-commerceRouter.delete('/cart', requireAuth, async (req: AuthedRequest, res) => {
+commerceRouter.delete('/cart', requireAuth, async (req: Request, res: Response) => {
   try {
     const cart = await clearCart(req.user!);
     res.json(cart);
@@ -131,7 +131,7 @@ commerceRouter.delete('/cart', requireAuth, async (req: AuthedRequest, res) => {
   }
 });
 
-commerceRouter.post('/orders/preview', requireAuth, async (req: AuthedRequest, res) => {
+commerceRouter.post('/orders/preview', requireAuth, async (req: Request, res: Response) => {
   try {
     const preview = await previewOrder(req.user!);
     res.json(preview);
@@ -145,7 +145,7 @@ const placeOrderSchema = z.object({
   high_value_confirmed: z.boolean().default(false),
 });
 
-commerceRouter.post('/orders', requireAuth, async (req: AuthedRequest, res) => {
+commerceRouter.post('/orders', requireAuth, async (req: Request, res: Response) => {
   try {
     const parsed = placeOrderSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -163,7 +163,7 @@ commerceRouter.post('/orders', requireAuth, async (req: AuthedRequest, res) => {
   }
 });
 
-commerceRouter.get('/orders', requireAuth, async (req: AuthedRequest, res) => {
+commerceRouter.get('/orders', requireAuth, async (req: Request, res: Response) => {
   try {
     const orders = await listOrders(req.user!);
     res.json({ orders });
@@ -202,7 +202,7 @@ commerceRouter.get('/orders/stream', async (req, res) => {
   });
 });
 
-commerceRouter.get('/orders/:id', requireAuth, async (req: AuthedRequest, res) => {
+commerceRouter.get('/orders/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const order = await trackOrder(req.user!, String(req.params.id));
     res.json(order);
@@ -211,7 +211,7 @@ commerceRouter.get('/orders/:id', requireAuth, async (req: AuthedRequest, res) =
   }
 });
 
-commerceRouter.post('/orders/:id/cancel', requireAuth, async (req: AuthedRequest, res) => {
+commerceRouter.post('/orders/:id/cancel', requireAuth, async (req: Request, res: Response) => {
   try {
     const order = await cancelOrder(req.user!, String(req.params.id));
     res.json(order);

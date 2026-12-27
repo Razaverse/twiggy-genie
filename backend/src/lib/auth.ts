@@ -44,11 +44,17 @@ export async function resolveUserFromAuthHeader(authHeader?: string): Promise<Us
   }
 }
 
-export interface AuthedRequest extends Request {
-  user?: User;
+declare global {
+  namespace Express {
+    interface Request {
+      user?: User;
+    }
+  }
 }
 
-export async function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
+export type AuthedRequest = Request;
+
+export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   const user = await resolveUserFromAuthHeader(req.headers.authorization);
   if (!user) {
     res.status(401).json({ error: 'Unauthorized: valid Bearer token required' });

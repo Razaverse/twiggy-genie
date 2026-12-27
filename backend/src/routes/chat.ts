@@ -1,6 +1,6 @@
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { requireAuth, type AuthedRequest } from '../lib/auth.js';
+import { requireAuth } from '../lib/auth.js';
 import { runGenieTurn } from '../agent/genieAgent.js';
 import { viewCart } from '../services/commerce.js';
 
@@ -19,7 +19,7 @@ const chatSchema = z.object({
   stream: z.boolean().default(true),
 });
 
-chatRouter.post('/chat', requireAuth, async (req: AuthedRequest, res) => {
+chatRouter.post('/chat', requireAuth, async (req: Request, res: Response) => {
   const parsed = chatSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid chat payload', details: parsed.error.flatten() });

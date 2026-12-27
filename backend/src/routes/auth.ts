@@ -1,8 +1,8 @@
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
-import { requireAuth, signToken, type AuthedRequest } from '../lib/auth.js';
+import { requireAuth, signToken } from '../lib/auth.js';
 import { getCityCoords, normalizeAllergen, normalizeDiet } from '../lib/guardrails.js';
 
 export const authRouter = Router();
@@ -92,7 +92,7 @@ authRouter.post('/auth/login', async (req, res) => {
   });
 });
 
-authRouter.get('/profile', requireAuth, async (req: AuthedRequest, res) => {
+authRouter.get('/profile', requireAuth, async (req: Request, res: Response) => {
   res.json({ user: sanitizeUser(req.user!) });
 });
 
@@ -107,7 +107,7 @@ const updateProfileSchema = z.object({
   default_budget: z.number().int().positive().optional(),
 });
 
-authRouter.put('/profile', requireAuth, async (req: AuthedRequest, res) => {
+authRouter.put('/profile', requireAuth, async (req: Request, res: Response) => {
   const parsed = updateProfileSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid profile update', details: parsed.error.flatten() });

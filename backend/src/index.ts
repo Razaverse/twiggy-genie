@@ -44,9 +44,9 @@ app.all('/mcp', handleMcpRequest);
 export { app };
 
 if (process.env.NODE_ENV !== 'test') {
-  app.listen(PORT, () => {
-    console.log(`Twiggy Genie backend listening on http://localhost:${PORT}`);
-    console.log(`MCP Streamable HTTP endpoint: http://localhost:${PORT}/mcp`);
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Twiggy Genie backend listening on http://0.0.0.0:${PORT}`);
+    console.log(`MCP Streamable HTTP endpoint: http://0.0.0.0:${PORT}/mcp`);
     orderSimulator.start();
   });
 }
